@@ -58,18 +58,19 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),canvas=$("renderCanvas");
 const engine=new BABYLON.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false, adaptToDeviceRatio:true});
-let scene,camera,player,rig={},assetTemplates={},move={x:0,y:0},started=false,clock=0,day=1,lastTick=performance.now(),messageTimer,objects=[],colliders=[],fire=null,fireLight=null,jumpV=0;
+let scene,camera,player,rig={},assetTemplates={},shadows,move={x:0,y:0},started=false,clock=0,day=1,lastTick=performance.now(),messageTimer,objects=[],colliders=[],fire=null,fireLight=null,jumpV=0;
 const stats={health:100,hunger:100,thirst:100,wood:0,stone:0,food:0};
 const V=(x,y,z)=>new BABYLON.Vector3(x,y,z);
 function material(name,color,rough=.9){let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.specularPower=24;return m}
 function say(s){$("message").textContent=s;$("message").style.opacity=1;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$("message").style.opacity=0,1900)}
 function hud(){$("healthBar").style.width=stats.health+"%";$("hungerBar").style.width=stats.hunger+"%";$("thirstBar").style.width=stats.thirst+"%";$("wood").textContent=stats.wood;$("stone").textContent=stats.stone;$("food").textContent=stats.food;$("day").textContent=String(day).padStart(2,"0")}
 function meshBox(name,w,h,d,parent,pos,mat){let m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.parent=parent;m.position.copyFrom(pos);m.material=mat;return m}
+function limb(name,a,b,rTop,rBottom,mat,parent){const delta=b.subtract(a),length=delta.length();const m=BABYLON.MeshBuilder.CreateCylinder(name,{height:length,diameterTop:rTop*2,diameterBottom:rBottom*2,tessellation:10},scene);m.parent=parent;m.position.copyFrom(a.add(b).scale(.5));m.rotationQuaternion=BABYLON.Quaternion.FromUnitVectorsToRef?BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Axis.Y,delta.normalize(),BABYLON.Quaternion.Identity()):BABYLON.Quaternion.FromEulerVector(BABYLON.Vector3.Zero());m.material=mat;return m}
 function sphere(name,diam,parent,pos,mat,scale){let m=BABYLON.MeshBuilder.CreateSphere(name,{diameter:diam,segments:12},scene);m.parent=parent;m.position.copyFrom(pos);if(scale)m.scaling.copyFrom(scale);m.material=mat;return m}
 function cloneAsset(name,x,z,scale=1){const source=assetTemplates[name];if(!source)return null;const root=source.instantiateHierarchy(null,{doNotInstantiate:false});root.name=name+" instance";root.position.set(x,0,z);root.scaling.setAll(scale);return root}
 function makeTree(x,z,scale=1){
  const model=cloneAsset("PineTree",x,z,scale);
- if(model){model.getChildMeshes().forEach(m=>shadows.addShadowCaster(m));const target=BABYLON.MeshBuilder.CreateSphere("gather tree",{diameter:2.6},scene);target.parent=model;target.position.y=2.5;target.isVisible=false;target.metadata={kind:"wood",root:model};objects.push(target);colliders.push({mesh:model,radius:1.55*scale});return model}
+ if(model){model.getChildMeshes().forEach(m=>shadows?.addShadowCaster(m));const target=BABYLON.MeshBuilder.CreateSphere("gather tree",{diameter:2.6},scene);target.parent=model;target.position.y=2.5;target.isVisible=false;target.metadata={kind:"wood",root:model};objects.push(target);colliders.push({mesh:model,radius:1.55*scale});return model}
 const root=new BABYLON.TransformNode("pine",scene);root.position.set(x,0,z);root.scaling.setAll(scale);let bark=material("pine bark","#49372b"),green1=material("pine shadow","#173b2b"),green2=material("pine mid","#24543a"),green3=material("pine tips","#376b48");
 let trunk=BABYLON.MeshBuilder.CreateCylinder("trunk",{height:3.2,diameterTop:.22,diameterBottom:.48,tessellation:9},scene);trunk.parent=root;trunk.position.y=1.6;trunk.material=bark;
 for(let i=0;i<4;i++){let h=2.2-i*.23,r=1.65-i*.25;let c=BABYLON.MeshBuilder.CreateCylinder("pine crown",{height:h,diameterTop:0,diameterBottom:r*2,tessellation:8},scene);c.parent=root;c.position.y=2.1+i*.7;c.material=[green1,green2,green3,green2][i]}
@@ -94,7 +95,7 @@ try{
 scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.15;scene.imageProcessingConfiguration.contrast=1.18;
 const hemi=new BABYLON.HemisphericLight("soft sky",V(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new BABYLON.Color3(.19,.22,.17);
 const sun=new BABYLON.DirectionalLight("late afternoon sun",V(-.45,-1,.3),scene);sun.position=V(-35,65,-25);sun.intensity=2.0;sun.diffuse=new BABYLON.Color3(1,.83,.65);
-const shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.usePercentageCloserFiltering=true;shadows.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.transparencyShadow=true;shadows.setDarkness(.35);shadows.bias=.0005;
+shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.usePercentageCloserFiltering=true;shadows.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.transparencyShadow=true;shadows.setDarkness(.35);shadows.bias=.0005;
 terrain();
 const waterMat=material("river water","#347c83");waterMat.alpha=.82;waterMat.emissiveColor=new BABYLON.Color3(.025,.12,.14);
 let river=BABYLON.MeshBuilder.CreateGround("winding river",{width:180,height:6,subdivisions:80},scene);river.rotation.y=0;river.position.set(0,-.08,3);river.material=waterMat;river.scaling.x=1; // winding banks are suggested by shoreline stones
@@ -110,14 +111,20 @@ player=assetTemplates.Survivor?assetTemplates.Survivor.instantiateHierarchy(null
 player.name="survivor";player.position.set(0,groundHeight(0,-8),-8);
 if(!assetTemplates.Survivor){
  let skin=material("warm skin","#b98260"),cloth=material("forest jacket","#344b3b"),pants=material("dark trousers","#282f2a"),leather=material("leather pack","#60452e"),hair=material("dark hair","#211d19"),boots=material("boots","#30251d");
- meshBox("torso",.72,.92,.4,player,V(0,1.18,0),cloth);sphere("head",.53,player,V(0,2.03,0),skin,V(.93,1.05,.9));sphere("hair",.53,player,V(0,2.22,-.015),hair,V(1,.42,1));meshBox("backpack",.52,.68,.26,player,V(0,1.2,-.31),leather);
- rig.leftArm=limb("left sleeve",V(-.43,1.5,0),V(-.52,.82,.02),.16,.13,cloth,player);rig.rightArm=limb("right sleeve",V(.43,1.5,0),V(.52,.82,.02),.16,.13,cloth,player);
- rig.leftLeg=limb("left leg",V(-.2,.85,0),V(-.22,.15,.02),.17,.13,pants,player);rig.rightLeg=limb("right leg",V(.2,.85,0),V(.22,.15,.02),.17,.13,pants,player);
- meshBox("left boot",.24,.17,.4,player,V(-.22,.09,.1),boots);meshBox("right boot",.24,.17,.4,player,V(.22,.09,.1),boots);
+ meshBox("torso",.72,.92,.4,player,V(0,1.18,0),cloth);
+ sphere("head",.53,player,V(0,2.03,0),skin,V(.93,1.05,.9));
+ sphere("hair",.53,player,V(0,2.22,-.015),hair,V(1,.42,1));
+ meshBox("backpack",.52,.68,.26,player,V(0,1.2,-.31),leather);
+ rig.leftArm=limb("left sleeve",V(-.43,1.5,0),V(-.52,.82,.02),.16,.13,cloth,player);
+ rig.rightArm=limb("right sleeve",V(.43,1.5,0),V(.52,.82,.02),.16,.13,cloth,player);
+ rig.leftLeg=limb("left leg",V(-.2,.85,0),V(-.22,.15,.02),.17,.13,pants,player);
+ rig.rightLeg=limb("right leg",V(.2,.85,0),V(.22,.15,.02),.17,.13,pants,player);
+ meshBox("left boot",.24,.17,.4,player,V(-.22,.09,.1),boots);
+ meshBox("right boot",.24,.17,.4,player,V(.22,.09,.1),boots);
 }
 player.getChildMeshes?.().forEach(m=>shadows.addShadowCaster(m));
 const shadow= BABYLON.MeshBuilder.CreateDisc("player ground shadow",{radius:1.0,tessellation:24},scene);shadow.rotation.x=Math.PI/2;shadow.position.y=.025;shadow.parent=player;shadow.material=(()=>{let m=new BABYLON.StandardMaterial("soft shadow",scene);m.diffuseColor=new BABYLON.Color3(.04,.06,.04);m.alpha=.24;return m})();
-[torso,head,pack,rig.leftArm,rig.rightArm,rig.leftLeg,rig.rightLeg,rig.leftBoot,rig.rightBoot].forEach(m=>shadows.addShadowCaster(m));
+player.getChildMeshes().forEach(m=>shadows.addShadowCaster(m));
 camera=new BABYLON.ArcRotateCamera("third person camera",-Math.PI/2,1.12,9.5,player.position.add(V(0,1,0)),scene);camera.lowerRadiusLimit=6.5;camera.upperRadiusLimit=13;camera.lowerBetaLimit=.72;camera.upperBetaLimit=1.45;camera.panningSensibility=0;camera.wheelPrecision=60;camera.attachControl(canvas,true);camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");camera.inertia=.72;
 fire=new BABYLON.TransformNode("campfire",scene);fire.position.set(3,0,-7);colliders.push({mesh:fire,radius:1.12});let ring=BABYLON.MeshBuilder.CreateTorus("campfire stones",{diameter:2.1,thickness:.22,tessellation:12},scene);ring.parent=fire;ring.position.y=.16;ring.material=material("fire stones","#625e55");for(let i=0;i<5;i++){let log=BABYLON.MeshBuilder.CreateCylinder("firewood",{height:1.1,diameter:.14},scene);log.parent=fire;log.position.y=.25;log.rotation.z=Math.PI/2;log.rotation.y=i*1.25;log.material=material("charred wood","#38271d")}let flame=BABYLON.MeshBuilder.CreateSphere("flame",{diameter:.55,segments:10},scene);flame.parent=fire;flame.position.y=.6;flame.scaling.y=1.8;flame.material=(()=>{let m=new BABYLON.StandardMaterial("amber flame",scene);m.diffuseColor=new BABYLON.Color3(1,.27,.025);m.emissiveColor=new BABYLON.Color3(1,.16,.01);return m})();fireLight=new BABYLON.PointLight("fire glow",V(3,1,-7),scene);fireLight.diffuse=new BABYLON.Color3(1,.35,.1);fireLight.intensity=1.5;fireLight.range=12;
 scene.onBeforeRenderObservable.add(()=>{let t=performance.now()*.006;flame.scaling.x=.85+Math.sin(t)*.12;flame.scaling.z=.85+Math.cos(t*1.4)*.1;fireLight.intensity=1.3+Math.sin(t*2)*.25});
