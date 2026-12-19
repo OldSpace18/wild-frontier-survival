@@ -86,7 +86,7 @@ let root=new BABYLON.TransformNode("berry bush",scene);root.position.set(x,0,z);
 function terrain(){const n=110,size=180,positions=[],indices=[],normals=[],uv=[];for(let z=0;z<=n;z++)for(let x=0;x<=n;x++){let wx=(x/n-.5)*size,wz=(z/n-.5)*size;let y=(Math.sin(wx*.075)*Math.cos(wz*.06)*1.25+Math.sin(wx*.19+wz*.08)*.28);let river=Math.abs(wz-(Math.sin(wx*.045)*5+3));if(river<3.4)y-=.45;positions.push(wx,y,wz);uv.push(x/n*12,z/n*12)}for(let z=0;z<n;z++)for(let x=0;x<n;x++){let a=z*(n+1)+x,b=a+1,c=a+n+1,d=c+1;indices.push(a,c,b,b,c,d)}BABYLON.VertexData.ComputeNormals(positions,indices,normals);let vd=new BABYLON.VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uv;let g=new BABYLON.Mesh("rolling forest floor",scene);vd.applyToMesh(g);let grass=material("deep moss ground","#435c3e");grass.diffuseTexture=null;grass.specularColor=new BABYLON.Color3(.025,.035,.02);grass.roughness=1;g.material=grass;g.receiveShadows=true;return g}
 async function buildWorld(){scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.62,.65,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0027;scene.fogColor=new BABYLON.Color3(.48,.58,.55);
 try{
- const pack=await BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "wild_frontier_assets.glb", scene);
+ const pack=await BABYLON.SceneLoader.ImportMeshAsync("", "https://raw.githubusercontent.com/OldSpace18/wild-frontier-survival/main/public/assets/", "wild_frontier_assets.glb", scene);
  for(const name of ["PineTree","Boulder","BerryBush","Survivor"]){
   const node=[...pack.transformNodes,...pack.meshes].find(n=>n.name===name);
   if(node){assetTemplates[name]=node;node.position.y=-500;}
