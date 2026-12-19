@@ -1,0 +1,28 @@
+name: Build Blender 3D asset pack
+on:
+  push:
+    paths:
+      - 'tools/build_assets.py'
+      - '.github/workflows/blender-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  blender-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Export game-ready GLB assets
+        run: |
+          mkdir -p public/assets
+          blender --background --python tools/build_assets.py
+      - name: Commit exported GLB
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/wild_frontier_assets.glb
+          git diff --cached --quiet || (git commit -m "Build detailed Blender 3D asset pack" && git push)
