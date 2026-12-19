@@ -3,161 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17251d">
+<meta name="theme-color" content="#101a17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Wild Frontier">
 <link rel="manifest" href="manifest.webmanifest">
 <title>WILD FRONTIER — SURVIVAL</title>
 <style>
-:root{color-scheme:dark;--panel:rgba(9,18,14,.78);--line:rgba(255,255,255,.16)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b16;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-#renderCanvas{width:100%;height:100%;display:block;outline:none}
-#hud{position:fixed;inset:0;pointer-events:none;color:#fff}
-.top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 11px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
-.brand{font-weight:900;letter-spacing:1.5px;font-size:12px}.sub{font-size:10px;color:#c1d0c4;margin-top:2px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(62px,1fr));gap:7px;min-width:min(62vw,270px)}
-.stat{font-size:10px;color:#d4dfd6}.track{height:6px;border-radius:8px;background:#ffffff25;margin-top:4px;overflow:hidden}.fill{height:100%;width:100%;background:#7bd38c;border-radius:8px}.fill.hunger{background:#e5b45e}.fill.thirst{background:#65bde5}
-#resourceLine{position:absolute;top:88px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px}
-#message{position:absolute;top:27%;left:50%;transform:translate(-50%,-50%);background:#101b16d9;border:1px solid var(--line);padding:10px 15px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s}
-#controls{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;height:145px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
-#joy{width:122px;height:122px;border-radius:50%;background:#ffffff16;border:2px solid #ffffff40;position:relative;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;left:35px;top:35px;border-radius:50%;background:#dce8ddaa;border:2px solid #fff9}
-.actions{display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
-.action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff55;background:#17251ddd;color:white;font-size:11px;font-weight:700;touch-action:none}
-.action:active{background:#557d59}
-#hint{position:absolute;bottom:158px;left:50%;transform:translateX(-50%);font-size:10px;color:#e3e9e4;text-shadow:0 2px 4px #000;white-space:nowrap}
-#startScreen{position:fixed;inset:0;background:linear-gradient(#0b1711b8,#0b1711ed),radial-gradient(ellipse at 50% 35%,#557a55,#101b16);display:flex;align-items:center;justify-content:center;padding:24px;color:white;z-index:5}
-.startbox{width:min(440px,100%);text-align:center;background:#0b1711dd;border:1px solid #ffffff25;border-radius:22px;padding:26px 20px;box-shadow:0 20px 60px #0008}
-h1{font-size:clamp(28px,8vw,42px);line-height:1;margin:0;letter-spacing:2px} .tag{color:#a9c5ad;font-size:11px;letter-spacing:3px;margin:9px 0 22px}
-.startbox p{color:#d2ddd3;font-size:13px;line-height:1.55}
-#startBtn{border:0;border-radius:12px;background:#7ba77c;color:#102014;padding:14px 24px;font-weight:900;font-size:14px;margin-top:12px;width:100%}
-#loading{font-size:11px;color:#9eb8a1;margin-top:12px}
-@media(min-width:700px){#controls{padding-left:34px;padding-right:34px}.stats{min-width:290px}}
+:root{--glass:rgba(12,20,19,.78);--edge:rgba(226,238,225,.2);--gold:#d8b47b;--green:#a4d39a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a17;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#renderCanvas{width:100%;height:100%;display:block;outline:none}
+#hud{position:fixed;inset:0;pointer-events:none;color:#f5f2e9}.top{position:absolute;top:max(13px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.glass{background:linear-gradient(145deg,rgba(18,30,27,.88),rgba(8,15,14,.7));border:1px solid var(--edge);border-radius:15px;box-shadow:0 12px 35px #0005,inset 0 1px #ffffff12;backdrop-filter:blur(14px)}
+.brand{padding:11px 14px;min-width:145px}.brand strong{display:block;font-size:13px;letter-spacing:2px}.brand small{display:block;color:#aabbb0;font-size:9px;letter-spacing:1.6px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(65px,1fr));gap:10px;padding:11px 13px;width:min(56vw,330px)}.stat{font-size:9px;letter-spacing:1.1px;color:#d4ded5}.bar{height:5px;border-radius:8px;background:#ffffff20;margin-top:6px;overflow:hidden}.fill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#4b9b69,#a6d88c);box-shadow:0 0 9px #8acb8066}.fill.hunger{background:linear-gradient(90deg,#ad713d,#e6c27a)}.fill.thirst{background:linear-gradient(90deg,#3987aa,#8ad8e9)}
+#resourceLine{position:absolute;top:91px;left:50%;transform:translateX(-50%);padding:8px 14px;font-size:11px;white-space:nowrap;color:#e8e5d9}
+#objective{position:absolute;left:14px;top:92px;max-width:205px;padding:9px 12px;font-size:10px;line-height:1.45;color:#d7e2d8}#objective b{color:#e6c58e;letter-spacing:1px;font-size:9px}
+#message{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);padding:11px 17px;font-size:12px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#controls{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;height:145px;display:flex;justify-content:space-between;align-items:end;padding:0 19px;pointer-events:none}
+#joy{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff08 62%,#ffffff18);border:1px solid #ffffff45;box-shadow:inset 0 0 22px #0004,0 8px 25px #0004;position:relative;pointer-events:auto;touch-action:none}#knob{position:absolute;width:49px;height:49px;left:34px;top:34px;border-radius:50%;background:linear-gradient(145deg,#d9e7d5cc,#708c7ccc);border:1px solid #ffffffa8;box-shadow:0 4px 13px #0006}
+.actions{display:grid;grid-template-columns:repeat(2,59px);gap:9px;pointer-events:auto}.action{width:59px;height:59px;border-radius:19px;border:1px solid #ffffff38;background:linear-gradient(145deg,#354a3eec,#111e19f5);color:#f5f0e5;font-size:9px;font-weight:800;letter-spacing:.5px;box-shadow:0 7px 17px #0005,inset 0 1px #ffffff20;touch-action:none}.action:active{transform:scale(.94);background:#607d5b}.action .ico{display:block;font-size:17px;margin-bottom:2px}
+#hint{position:absolute;bottom:158px;left:50%;transform:translateX(-50%);font-size:9px;color:#e6e9df;text-shadow:0 2px 6px #000;white-space:nowrap}
+#startScreen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;color:white;background:linear-gradient(180deg,#07110c88,#09120ff0),radial-gradient(ellipse at 50% 40%,#557a55,#101b16)}
+.startbox{width:min(440px,100%);text-align:center;background:linear-gradient(145deg,#1b2b24ed,#0b1411f5);border:1px solid #ffffff25;border-radius:23px;padding:27px 22px;box-shadow:0 25px 80px #000a}.eyebrow{font-size:9px;letter-spacing:4px;color:#c4aa7b;margin-bottom:10px}h1{font-family:Georgia,serif;font-size:clamp(34px,9vw,49px);line-height:.98;margin:0;letter-spacing:1px;text-shadow:0 4px 25px #0008}.tag{color:#a8bbaa;font-size:10px;letter-spacing:3px;margin:12px 0 20px}.startbox p{color:#d0d9d0;font-size:12px;line-height:1.65}.features{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#aebdae;font-size:9px;margin:18px 0}.features span:before{content:"✦";color:#c7a46d;margin-right:5px}#startBtn{border:1px solid #f1d7a077;border-radius:12px;background:linear-gradient(120deg,#d9bd82,#9a8051);color:#172017;padding:15px 24px;font-weight:900;font-size:12px;letter-spacing:1.3px;width:100%;box-shadow:0 7px 24px #a88a4a44}#loading{font-size:10px;color:#93a897;margin-top:12px}
+@media(min-width:700px){#controls{padding-left:34px;padding-right:34px}.stats{width:330px}#objective{max-width:245px}}
 </style>
 </head>
 <body>
 <canvas id="renderCanvas"></canvas>
 <div id="hud">
  <div class="top">
-  <div class="panel"><div class="brand">WILD FRONTIER</div><div class="sub">SURVIVAL • DAY <span id="day">1</span></div></div>
-  <div class="panel stats">
-   <div class="stat">ÉLETERŐ<div class="track"><div class="fill" id="healthBar"></div></div></div>
-   <div class="stat">ÉHSÉG<div class="track"><div class="fill hunger" id="hungerBar"></div></div></div>
-   <div class="stat">SZOMJÚSÁG<div class="track"><div class="fill thirst" id="thirstBar"></div></div></div>
+  <div class="brand glass"><strong>WILD FRONTIER</strong><small>THE UNTAMED WILDERNESS · DAY <span id="day">01</span></small></div>
+  <div class="stats glass">
+   <div class="stat">ÉLETERŐ<div class="bar"><div class="fill" id="healthBar"></div></div></div>
+   <div class="stat">ÉHSÉG<div class="bar"><div class="fill hunger" id="hungerBar"></div></div></div>
+   <div class="stat">SZOMJÚSÁG<div class="bar"><div class="fill thirst" id="thirstBar"></div></div></div>
   </div>
  </div>
- <div id="resourceLine" class="panel">🪵 <span id="wood">0</span> &nbsp; 🪨 <span id="stone">0</span> &nbsp; 🍓 <span id="food">0</span></div>
- <div id="message"></div>
- <div id="hint">Mozgás: bal oldali joystick • Nézz körül: húzd a képernyőt</div>
+ <div id="resourceLine" class="glass">🪵 <span id="wood">0</span>　🪨 <span id="stone">0</span>　🍓 <span id="food">0</span></div>
+ <div id="objective" class="glass"><b>TÚLÉLÉSI FELADAT</b><br>Gyűjts nyersanyagokat és maradj életben. Közelíts a tárgyakhoz a begyűjtéshez.</div>
+ <div id="message" class="glass"></div>
+ <div id="hint">BAL: MOZGÁS　·　JOBB: KAMERA　·　KÖZELI TÁRGY: GYŰJTÉS</div>
  <div id="controls">
   <div id="joy"><div id="knob"></div></div>
   <div class="actions">
-   <button class="action" id="gatherBtn">GYŰJT</button>
-   <button class="action" id="eatBtn">ÉTEL</button>
-   <button class="action" id="craftBtn">TŰZ</button>
-   <button class="action" id="jumpBtn">UGRÁS</button>
+   <button class="action" id="gatherBtn"><span class="ico">✦</span>GYŰJTÉS</button>
+   <button class="action" id="eatBtn"><span class="ico">♨</span>ÉTEL</button>
+   <button class="action" id="craftBtn"><span class="ico">🔥</span>TÁBORTŰZ</button>
+   <button class="action" id="jumpBtn"><span class="ico">↟</span>UGRÁS</button>
   </div>
  </div>
 </div>
-<div id="startScreen"><div class="startbox"><h1>WILD FRONTIER</h1><div class="tag">SURVIVE THE WILDERNESS</div><p>Egyedül maradtál a vadonban. Gyűjts nyersanyagokat, figyeld az éhségedet és a szomjúságodat, és éld túl az éjszakát.</p><button id="startBtn">TÚLÉLÉS INDÍTÁSA</button><div id="loading">3D világ betöltése…</div></div></div>
+<div id="startScreen"><div class="startbox"><div class="eyebrow">A WORLD THAT DOESN'T FORGIVE</div><h1>WILD<br>FRONTIER</h1><div class="tag">SURVIVE THE WILDERNESS</div><p>A vadon mélyén minden döntés számít. Fedezd fel az erdőt, gyűjts erőforrásokat, építs menedéket, és éld túl az éjszakát.</p><div class="features"><span>3D VILÁG</span><span>TÚLÉLÉS</span><span>FELFEDEZÉS</span></div><button id="startBtn">TÚLÉLÉS INDÍTÁSA</button><div id="loading">A világ előkészítése…</div></div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
-(() => {
-"use strict";
-const canvas=document.getElementById("renderCanvas");
-const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
-let scene,camera,player,move={x:0,y:0},lookTouch=null,started=false,dayTime=0,day=1,stats={health:100,hunger:100,thirst:100,wood:0,stone:0,food:0},objects=[],lastTick=performance.now(),messageTimer;
-const $=id=>document.getElementById(id);
-function say(t){$("message").textContent=t;$("message").style.opacity=1;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$("message").style.opacity=0,1700)}
-function updateHud(){
- $("healthBar").style.width=stats.health+"%";$("hungerBar").style.width=stats.hunger+"%";$("thirstBar").style.width=stats.thirst+"%";
- $("wood").textContent=stats.wood;$("stone").textContent=stats.stone;$("food").textContent=stats.food;$("day").textContent=day;
-}
-function mat(name,color){let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);return m}
-function makeTree(x,z){
- const trunk=BABYLON.MeshBuilder.CreateCylinder("trunk",{height:3.1,diameter:.48},scene);trunk.position.set(x,1.55,z);trunk.material=mat("bark"+x,"#62462e");
- const crown=BABYLON.MeshBuilder.CreateSphere("leaves",{diameter:3.2,segments:5},scene);crown.position.set(x,3.8,z);crown.scaling.y=1.25;crown.material=mat("leaf"+z,Math.random()>.5?"#315c3a":"#426b3e");
- trunk.metadata={kind:"wood"};crown.metadata={kind:"wood"};objects.push(trunk,crown);
-}
-function makeRock(x,z){
- const r=BABYLON.MeshBuilder.CreatePolyhedron("rock",{type:1,size:1.05},scene);r.position.set(x,.55,z);r.scaling.set(1.3,.8,1);r.rotation.y=Math.random()*6;r.material=mat("stone"+x,"#777d7b");r.metadata={kind:"stone"};objects.push(r);
-}
-function makeBerry(x,z){
- const b=BABYLON.MeshBuilder.CreateSphere("berrybush",{diameter:1.05,segments:5},scene);b.position.set(x,.5,z);b.scaling.y=.7;b.material=mat("berry"+z,"#376c3d");b.metadata={kind:"food"};objects.push(b);
- for(let i=0;i<5;i++){let f=BABYLON.MeshBuilder.CreateSphere("berry",{diameter:.16},scene);f.position.set(x+(Math.random()-.5)*.7,.75,z+(Math.random()-.5)*.7);f.material=mat("redberry"+i,"#a83f48");}
-}
-function build(){
- scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.55,.72,.82,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.009;scene.fogColor=new BABYLON.Color3(.55,.68,.59);
- const light=new BABYLON.HemisphericLight("sky",new BABYLON.Vector3(0,1,0),scene);light.intensity=.85;
- const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.5,-1,.3),scene);sun.position=new BABYLON.Vector3(30,50,-20);sun.intensity=.8;
- const ground=BABYLON.MeshBuilder.CreateGround("ground",{width:180,height:180,subdivisions:50},scene);ground.material=mat("grass","#587a4a");
- // subtle terrain patches
- for(let i=0;i<100;i++){let p=BABYLON.MeshBuilder.CreateDisc("grassPatch",{radius:1+Math.random()*2,tessellation:7},scene);p.rotation.x=Math.PI/2;p.position.set((Math.random()-.5)*170,.012,(Math.random()-.5)*170);p.material=mat("patch"+i,Math.random()>.5?"#607f50":"#4f7045");}
- for(let i=0;i<100;i++){let x=(Math.random()-.5)*155,z=(Math.random()-.5)*155;if(Math.abs(x)<8&&Math.abs(z)<8)continue;makeTree(x,z)}
- for(let i=0;i<55;i++){let x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<7&&Math.abs(z)<7)continue;makeRock(x,z)}
- for(let i=0;i<22;i++){let x=(Math.random()-.5)*140,z=(Math.random()-.5)*140;makeBerry(x,z)}
- // simple player character
- player=new BABYLON.TransformNode("player",scene);
- const body=BABYLON.MeshBuilder.CreateCapsule("survivor",{height:1.8,radius:.38},scene);body.parent=player;body.position.y=.9;body.material=mat("playerClothes","#354e68");
- const head=BABYLON.MeshBuilder.CreateSphere("head",{diameter:.55,segments:8},scene);head.parent=player;head.position.y=1.95;head.material=mat("skin","#c69a72");
- const pack=BABYLON.MeshBuilder.CreateBox("backpack",{width:.55,height:.7,depth:.25},scene);pack.parent=player;pack.position.set(0,1.05,-.35);pack.material=mat("pack","#59452e");
- player.position.set(0,0,0);
- camera=new BABYLON.ArcRotateCamera("camera",-Math.PI/2,1.15,8,player.position,scene);camera.lowerRadiusLimit=5;camera.upperRadiusLimit=11;camera.lowerBetaLimit=.65;camera.upperBetaLimit=1.42;camera.attachControl(canvas,true);camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");camera.panningSensibility=0;camera.wheelPrecision=50;
- // campfire at spawn
- const stones=BABYLON.MeshBuilder.CreateTorus("campRing",{diameter:2.1,thickness:.25,tessellation:8},scene);stones.position.y=.16;stones.material=mat("campstone","#68645b");
- const flame=BABYLON.MeshBuilder.CreateSphere("campfire",{diameter:.7,segments:6},scene);flame.position.y=.55;flame.scaling.y=1.5;flame.material=mat("fire","#e87932");
- return scene;
-}
-function nearestResource(){
- let best=null,dist=4.2;
- for(const o of objects){if(!o||o.isDisposed())continue;let d=BABYLON.Vector3.Distance(player.position,o.position);if(d<dist){dist=d;best=o}}
- return best;
-}
-function gather(){
- const o=nearestResource();if(!o){say("Nincs gyűjthető nyersanyag a közelben.");return}
- const kind=o.metadata?.kind;if(kind==="wood"){stats.wood+=2;say("+2 fa");}else if(kind==="stone"){stats.stone+=1;say("+1 kő");}else if(kind==="food"){stats.food+=2;say("+2 bogyó");}
- // remove linked tree parts near same position
- const pos=o.position.clone();for(const q of objects){if(q&& !q.isDisposed()&&q.metadata?.kind===kind&&BABYLON.Vector3.Distance(q.position,pos)<2.5)q.dispose()}
- updateHud();
-}
-function eat(){if(stats.food>0){stats.food--;stats.hunger=Math.min(100,stats.hunger+24);stats.thirst=Math.min(100,stats.thirst+4);say("Ettél néhány bogyót.");}else say("Nincs ennivalód!");updateHud()}
-function craft(){if(stats.wood>=4&&stats.stone>=3){stats.wood-=4;stats.stone-=3;say("Tábortüzet készítettél! (prototípus)");stats.health=Math.min(100,stats.health+8)}else say("Tábortűzhöz 4 fa és 3 kő kell.");updateHud()}
-function tick(){
- if(!started)return;let now=performance.now(),dt=Math.min((now-lastTick)/1000,.1);lastTick=now;
- dayTime+=dt;stats.hunger=Math.max(0,stats.hunger-dt*.22);stats.thirst=Math.max(0,stats.thirst-dt*.34);
- if(stats.hunger===0||stats.thirst===0)stats.health=Math.max(0,stats.health-dt*1.5);
- if(dayTime>150){dayTime=0;day++;say("Új nap kezdődik: "+day)}
- const night=(Math.sin(dayTime/150*Math.PI*2-Math.PI/2)+1)/2;
- scene.clearColor=new BABYLON.Color4(.23+.35*(1-night),.3+.4*(1-night),.42+.4*(1-night),1);
- scene.fogColor=new BABYLON.Color3(.22+.32*(1-night),.28+.37*(1-night),.3+.3*(1-night));
- const speed=4.3;let forward=move.y,side=move.x;
- if(Math.abs(forward)+Math.abs(side)>.05){
-  const f=camera.getForwardRay().direction;f.y=0;f.normalize();const right=new BABYLON.Vector3(f.z,0,-f.x);
-  let v=f.scale(forward).add(right.scale(side));v.normalize();player.position.addInPlace(v.scale(speed*dt));player.rotation.y=Math.atan2(v.x,v.z);
- }
- player.position.x=Math.max(-85,Math.min(85,player.position.x));player.position.z=Math.max(-85,Math.min(85,player.position.z));
- camera.target= BABYLON.Vector3.Lerp(camera.target,player.position.add(new BABYLON.Vector3(0,1,0)),.12);
- updateHud();if(stats.health<=0){say("Vége a túlélésnek. Frissítsd az oldalt az újrakezdéshez.");started=false}
-}
-build();
-engine.runRenderLoop(()=>{if(scene)scene.render();tick()});
-window.addEventListener("resize",()=>engine.resize());
-$("startBtn").onclick=()=>{$("startScreen").style.display="none";started=true;lastTick=performance.now();say("Gyűjts fát, követ és élelmet!");};
-$("gatherBtn").onclick=gather;$("eatBtn").onclick=eat;$("craftBtn").onclick=craft;$("jumpBtn").onclick=()=>{say("Ugrás: hamarosan bekerül a teljes mozgásrendszerbe.")};
-const joy=$("joy"),knob=$("knob");let joyId=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=38,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=-dy/max}
-joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
-joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
-function joyEnd(e){if(e.pointerId===joyId){joyId=null;move={x:0,y:0};knob.style.transform="translate(0,0)"}}
-joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
-let lastLook=null;
-canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")lastLook={x:e.clientX,y:e.clientY}});
-canvas.addEventListener("pointermove",e=>{if(lastLook&&e.pointerType==="touch"){camera.alpha+=(e.clientX-lastLook.x)*-.006;camera.beta=Math.max(.65,Math.min(1.42,camera.beta+(e.clientY-lastLook.y)*.006));lastLook={x:e.clientX,y:e.clientY}}});
-canvas.addEventListener("pointerup",()=>lastLook=null);canvas.addEventListener("pointercancel",()=>lastLook=null);
-updateHud();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+(()=>{"use strict";
+const $=id=>document.getElementById(id),canvas=$("renderCanvas");
+const engine=new BABYLON.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false, adaptToDeviceRatio:true});
+let scene,camera,player,rig={},move={x:0,y:0},started=false,clock=0,day=1,lastTick=performance.now(),messageTimer,objects=[],fire=null,fireLight=null,jumpV=0;
+const stats={health:100,hunger:100,thirst:100,wood:0,stone:0,food:0};
+const V=(x,y,z)=>new BABYLON.Vector3(x,y,z);
+function material(name,color,rough=.9){let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.specularPower=24;return m}
+function say(s){$("message").textContent=s;$("message").style.opacity=1;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$("message").style.opacity=0,1900)}
+function hud(){$("healthBar").style.width=stats.health+"%";$("hungerBar").style.width=stats.hunger+"%";$("thirstBar").style.width=stats.thirst+"%";$("wood").textContent=stats.wood;$("stone").textContent=stats.stone;$("food").textContent=stats.food;$("day").textContent=String(day).padStart(2,"0")}
+function meshBox(name,w,h,d,parent,pos,mat){let m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.parent=parent;m.position.copyFrom(pos);m.material=mat;return m}
+function sphere(name,diam,parent,pos,mat,scale){let m=BABYLON.MeshBuilder.CreateSphere(name,{diameter:diam,segments:12},scene);m.parent=parent;m.position.copyFrom(pos);if(scale)m.scaling.copyFrom(scale);m.material=mat;return m}
+function makeTree(x,z,scale=1){const root=new BABYLON.TransformNode("pine",scene);root.position.set(x,0,z);root.scaling.setAll(scale);let bark=material("pine bark","#49372b"),green1=material("pine shadow","#173b2b"),green2=material("pine mid","#24543a"),green3=material("pine tips","#376b48");
+let trunk=BABYLON.MeshBuilder.CreateCylinder("trunk",{height:3.2,diameterTop:.22,diameterBottom:.48,tessellation:9},scene);trunk.parent=root;trunk.position.y=1.6;trunk.material=bark;
+for(let i=0;i<4;i++){let h=2.2-i*.23,r=1.65-i*.25;let c=BABYLON.MeshBuilder.CreateCylinder("pine crown",{height:h,diameterTop:0,diameterBottom:r*2,tessellation:8},scene);c.parent=root;c.position.y=2.1+i*.7;c.material=[green1,green2,green3,green2][i]}
+let target=BABYLON.MeshBuilder.CreateSphere("gather tree",{diameter:2.6},scene);target.parent=root;target.position.y=2.5;target.isVisible=false;target.isPickable=false;target.metadata={kind:"wood",root};objects.push(target);return root}
+function makeRock(x,z,s=1){let r=BABYLON.MeshBuilder.CreatePolyhedron("weathered boulder",{type:1,size:1.1},scene);r.position.set(x,.45*s,z);r.scaling.set(1.35*s,.78*s,1.05*s);r.rotation.set(Math.random()*.2,Math.random()*6,Math.random()*.2);r.material=material("stone "+x,["#656b68","#77766e","#555e5c"][Math.floor(Math.random()*3)]);r.metadata={kind:"stone"};objects.push(r);let crack=BABYLON.MeshBuilder.CreateBox("rock seam",{width:.04*s,height:.015*s,depth:.55*s},scene);crack.parent=r;crack.position.set(.1,.55,.05);crack.rotation.y=.6;crack.material=material("rock seam","#343b38")}
+function bush(x,z){let root=new BABYLON.TransformNode("berry bush",scene);root.position.set(x,0,z);let green=material("bush leaves","#294d32");for(let i=0;i<7;i++){let a=i*Math.PI*2/7; sphere("leaf",.75,root,V(Math.cos(a)*.35,.42+(i%2)*.12,Math.sin(a)*.35),green,V(1,.75,1))}let red=material("wild berry","#a3423a");for(let i=0;i<5;i++){let a=i*2.4;sphere("berry",.16,root,V(Math.cos(a)*.45,.65,Math.sin(a)*.45),red)}let target=BABYLON.MeshBuilder.CreateSphere("gather bush",{diameter:1.4},scene);target.parent=root;target.position.y=.5;target.isVisible=false;target.metadata={kind:"food",root};objects.push(target)}
+function terrain(){const n=110,size=180,positions=[],indices=[],normals=[],uv=[];for(let z=0;z<=n;z++)for(let x=0;x<=n;x++){let wx=(x/n-.5)*size,wz=(z/n-.5)*size;let y=(Math.sin(wx*.075)*Math.cos(wz*.06)*1.25+Math.sin(wx*.19+wz*.08)*.28);let river=Math.abs(wz-(Math.sin(wx*.045)*5+3));if(river<3.4)y-=.45;positions.push(wx,y,wz);uv.push(x/n*12,z/n*12)}for(let z=0;z<n;z++)for(let x=0;x<n;x++){let a=z*(n+1)+x,b=a+1,c=a+n+1,d=c+1;indices.push(a,c,b,b,c,d)}BABYLON.VertexData.ComputeNormals(positions,indices,normals);let vd=new BABYLON.VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uv;let g=new BABYLON.Mesh("rolling forest floor",scene);vd.applyToMesh(g);let grass=material("deep moss ground","#435c3e");grass.diffuseTexture=null;g.material=grass;g.receiveShadows=true;return g}
+function buildWorld(){scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.62,.65,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0045;scene.fogColor=new BABYLON.Color3(.48,.58,.55);scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.15;scene.imageProcessingConfiguration.contrast=1.18;
+const hemi=new BABYLON.HemisphericLight("soft sky",V(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new BABYLON.Color3(.19,.22,.17);
+const sun=new BABYLON.DirectionalLight("late afternoon sun",V(-.45,-1,.3),scene);sun.position=V(-35,65,-25);sun.intensity=2.0;sun.diffuse=new BABYLON.Color3(1,.83,.65);
+const shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.setDarkness(.35);shadows.bias=.0005;
+terrain();
+const waterMat=material("river water","#347c83");waterMat.alpha=.82;waterMat.emissiveColor=new BABYLON.Color3(.025,.12,.14);
+let river=BABYLON.MeshBuilder.CreateGround("winding river",{width:180,height:6,subdivisions:80},scene);river.rotation.y=0;river.position.set(0,-.08,3);river.material=waterMat;river.scaling.x=1; // winding banks are suggested by shoreline stones
+for(let i=0;i<22;i++){let x=-80+i*7.5,z=Math.sin(x*.045)*5+3;makeRock(x,z+4, .55+Math.random()*.35);makeRock(x,z-4,.5+Math.random()*.3)}
+// distant mountain silhouettes
+for(let i=0;i<13;i++){let x=-100+i*16,z=-75-(i%3)*8,h=18+Math.random()*19;let m=BABYLON.MeshBuilder.CreateCylinder("distant mountain",{height:h,diameterTop:0,diameterBottom:30+Math.random()*18,tessellation:5},scene);m.position.set(x,h*.42,z);m.rotation.z=(Math.random()-.5)*.12;m.material=material("mountain","#53645a");let cap=BABYLON.MeshBuilder.CreateCylinder("snow ridge",{height:h*.22,diameterTop:0,diameterBottom:12,tessellation:5},scene);cap.position.set(x,h*.82,z);cap.material=material("stone peak","#b9c3bd")}
+for(let i=0;i<145;i++){let x=(Math.random()-.5)*160,z=(Math.random()-.5)*155;if(Math.abs(x)<9&&Math.abs(z)<10)continue;makeTree(x,z,.72+Math.random()*.75)}
+for(let i=0;i<55;i++){let x=(Math.random()-.5)*145,z=(Math.random()-.5)*140;if(Math.abs(x)<8&&Math.abs(z)<8)continue;makeRock(x,z,.55+Math.random()*.8)}
+for(let i=0;i<34;i++){let x=(Math.random()-.5)*135,z=(Math.random()-.5)*135;bush(x,z)}
+// ground-level ferns and fallen logs
+for(let i=0;i<35;i++){let x=(Math.random()-.5)*130,z=(Math.random()-.5)*130,root=new BABYLON.TransformNode("fern",scene);root.position.set(x,.08,z);let fm=material("fern","#3e7048");for(let j=0;j<6;j++){let leaf=BABYLON.MeshBuilder.CreateCylinder("fern frond",{height:1.1,diameterTop:.015,diameterBottom:.12,tessellation:5},scene);leaf.parent=root;leaf.position.set(Math.cos(j)*.34,.25,Math.sin(j)*.34);leaf.rotation.z=-.8;leaf.rotation.y=j;leaf.material=fm}}
+player=new BABYLON.TransformNode("survivor",scene);player.position.set(0,0,-8);
+let skin=material("warm skin","#b98260"),cloth=material("forest jacket","#344b3b"),clothLight=material("jacket seams","#536d50"),pants=material("dark trousers","#282f2a"),leather=material("leather pack","#60452e"),metal=material("buckle","#a18a62"),hair=material("dark hair","#211d19"),boots=material("boots","#30251d");
+let torso=meshBox("torso",.72,.92,.4,player,V(0,1.18,0),cloth);torso.rotation.x=-.04;
+let chest=meshBox("chest strap",.09,.82,.43,player,V(.18,1.2,.015),leather);chest.rotation.z=-.22;
+sphere("neck",.22,player,V(0,1.72,0),skin);let head=sphere("head",.53,player,V(0,2.03,0),skin,V(.93,1.05,.9));sphere("hair",.53,player,V(0,2.22,-.015),hair,V(1,.42,1));
+let pack=meshBox("backpack",.52,.68,.26,player,V(0,1.2,-.31),leather);meshBox("pack flap",.42,.18,.04,player,V(0,1.48,-.46),metal);
+function limb(name,a,b,r1,r2,mat,parent){let mid=a.add(b).scale(.5),v=b.subtract(a),len=v.length();let m=BABYLON.MeshBuilder.CreateCylinder(name,{height:len,diameterTop:r1*2,diameterBottom:r2*2,tessellation:10},scene);m.parent=parent;m.position.copyFrom(mid);m.rotationQuaternion=BABYLON.Quaternion.FromUnitVectorsToRef(V(0,1,0),v.normalize(),new BABYLON.Quaternion());m.material=mat;return m}
+rig.leftArm=limb("left sleeve",V(-.43,1.5,0),V(-.52,.82,.02),.16,.13,cloth,player);rig.rightArm=limb("right sleeve",V(.43,1.5,0),V(.52,.82,.02),.16,.13,cloth,player);rig.leftHand=sphere("left hand",.2,player,V(-.52,.72,.02),skin);rig.rightHand=sphere("right hand",.2,player,V(.52,.72,.02),skin);
+rig.leftLeg=limb("left leg",V(-.2,.85,0),V(-.22,.15,.02),.17,.13,pants,player);rig.rightLeg=limb("right leg",V(.2,.85,0),V(.22,.15,.02),.17,.13,pants,player);
+rig.leftBoot=meshBox("left boot",.24,.17,.4,player,V(-.22,.09,.1),boots);rig.rightBoot=meshBox("right boot",.24,.17,.4,player,V(.22,.09,.1),boots);
+const shadow= BABYLON.MeshBuilder.CreateDisc("player ground shadow",{radius:1.0,tessellation:24},scene);shadow.rotation.x=Math.PI/2;shadow.position.y=.025;shadow.parent=player;shadow.material=(()=>{let m=new BABYLON.StandardMaterial("soft shadow",scene);m.diffuseColor=new BABYLON.Color3(.04,.06,.04);m.alpha=.24;return m})();
+[torso,head,pack,rig.leftArm,rig.rightArm,rig.leftLeg,rig.rightLeg,rig.leftBoot,rig.rightBoot].forEach(m=>shadows.addShadowCaster(m));
+camera=new BABYLON.ArcRotateCamera("third person camera",-Math.PI/2,1.12,9.5,player.position.add(V(0,1,0)),scene);camera.lowerRadiusLimit=6.5;camera.upperRadiusLimit=13;camera.lowerBetaLimit=.72;camera.upperBetaLimit=1.45;camera.panningSensibility=0;camera.wheelPrecision=60;camera.attachControl(canvas,true);camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");camera.inertia=.72;
+fire=new BABYLON.TransformNode("campfire",scene);fire.position.set(3,0,-7);let ring=BABYLON.MeshBuilder.CreateTorus("campfire stones",{diameter:2.1,thickness:.22,tessellation:12},scene);ring.parent=fire;ring.position.y=.16;ring.material=material("fire stones","#625e55");for(let i=0;i<5;i++){let log=BABYLON.MeshBuilder.CreateCylinder("firewood",{height:1.1,diameter:.14},scene);log.parent=fire;log.position.y=.25;log.rotation.z=Math.PI/2;log.rotation.y=i*1.25;log.material=material("charred wood","#38271d")}let flame=BABYLON.MeshBuilder.CreateSphere("flame",{diameter:.55,segments:10},scene);flame.parent=fire;flame.position.y=.6;flame.scaling.y=1.8;flame.material=(()=>{let m=new BABYLON.StandardMaterial("amber flame",scene);m.diffuseColor=new BABYLON.Color3(1,.27,.025);m.emissiveColor=new BABYLON.Color3(1,.16,.01);return m})();fireLight=new BABYLON.PointLight("fire glow",V(3,1,-7),scene);fireLight.diffuse=new BABYLON.Color3(1,.35,.1);fireLight.intensity=1.5;fireLight.range=12;
+scene.onBeforeRenderObservable.add(()=>{let t=performance.now()*.006;flame.scaling.x=.85+Math.sin(t)*.12;flame.scaling.z=.85+Math.cos(t*1.4)*.1;fireLight.intensity=1.3+Math.sin(t*2)*.25});
+return scene}
+function nearest(){let best=null,dist=4.8;for(let o of objects){if(!o||o.isDisposed())continue;let p=o.getAbsolutePosition(),d=BABYLON.Vector3.Distance(player.position,p);if(d<dist){dist=d;best=o}}return best}
+function gather(){let o=nearest();if(!o){say("Nincs gyűjthető tárgy a közelben.");return}let kind=o.metadata?.kind;if(kind==="wood"){stats.wood+=3;say("Fát gyűjtöttél · +3 fa")}else if(kind==="stone"){stats.stone+=2;say("Követ gyűjtöttél · +2 kő")}else if(kind==="food"){stats.food+=2;say("Vad bogyó · +2 élelem")}if(o.metadata?.root)o.metadata.root.dispose();else o.dispose();objects=objects.filter(x=>x&&!x.isDisposed());hud()}
+function eat(){if(stats.food){stats.food--;stats.hunger=Math.min(100,stats.hunger+27);stats.thirst=Math.min(100,stats.thirst+3);say("Jóllaktál egy kicsit.")}else say("Nincs ennivalód. Keress bogyókat!");hud()}
+function craft(){if(stats.wood>=5&&stats.stone>=3){stats.wood-=5;stats.stone-=3;stats.health=Math.min(100,stats.health+12);say("Tábortűz megerősítve · +12 életerő")}else say("Szükséges: 5 fa és 3 kő.");hud()}
+function jump(){if(player.position.y<.08){jumpV=6.2;say("Ugrás!")}}
+function update(dt){if(!started)return;clock+=dt;stats.hunger=Math.max(0,stats.hunger-dt*.17);stats.thirst=Math.max(0,stats.thirst-dt*.27);if(stats.hunger===0||stats.thirst===0)stats.health=Math.max(0,stats.health-dt*1.15);if(clock>170){clock=0;day++;say("Új nap virrad…")}let night=(Math.sin(clock/170*Math.PI*2-Math.PI/2)+1)/2;scene.clearColor=new BABYLON.Color4(.28+.2*(1-night),.37+.25*(1-night),.43+.22*(1-night),1);scene.fogColor=new BABYLON.Color3(.3+.2*(1-night),.37+.22*(1-night),.35+.2*(1-night));let speed=4.1,forward=move.y,side=move.x;if(Math.abs(forward)+Math.abs(side)>.05){let f=camera.getForwardRay().direction;f.y=0;f.normalize();let right=V(f.z,0,-f.x),v=f.scale(forward).add(right.scale(side));v.normalize();player.position.addInPlace(v.scale(speed*dt));player.rotation.y=Math.atan2(v.x,v.z);let phase=performance.now()*.012;rig.leftLeg.rotation.x=Math.sin(phase)*.55;rig.rightLeg.rotation.x=-Math.sin(phase)*.55;rig.leftArm.rotation.x=-Math.sin(phase)*.38;rig.rightArm.rotation.x=Math.sin(phase)*.38}else{rig.leftLeg.rotation.x*=.8;rig.rightLeg.rotation.x*=.8;rig.leftArm.rotation.x*=.8;rig.rightArm.rotation.x*=.8}if(jumpV!==0||player.position.y>.001){player.position.y+=jumpV*dt;jumpV-=17*dt;if(player.position.y<0){player.position.y=0;jumpV=0}}player.position.x=BABYLON.Scalar.Clamp(player.position.x,-83,83);player.position.z=BABYLON.Scalar.Clamp(player.position.z,-83,83);camera.target.copyFrom(BABYLON.Vector3.Lerp(camera.target,player.position.add(V(0,1.2,0)),.11));if(stats.health<=0){stats.health=0;started=false;say("A vadon legyőzött. Frissítsd az oldalt az újrakezdéshez.")}hud()}
+buildWorld();engine.runRenderLoop(()=>{scene.render();let now=performance.now(),dt=Math.min((now-lastTick)/1000,.06);lastTick=now;update(dt)});window.addEventListener("resize",()=>engine.resize());
+$("startBtn").onclick=()=>{$("startScreen").style.display="none";started=true;lastTick=performance.now();say("A vadon vár. Kezdj a közeli erőforrásokkal!")};$("gatherBtn").onclick=gather;$("eatBtn").onclick=eat;$("craftBtn").onclick=craft;$("jumpBtn").onclick=jump;
+const joy=$("joy"),knob=$("knob");let joyId=null;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=37,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max}knob.style.transform="translate("+dx+"px,"+dy+"px)";move.x=dx/max;move.y=-dy/max}joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});function joyEnd(e){if(e.pointerId===joyId){joyId=null;move={x:0,y:0};knob.style.transform="translate(0,0)"}}joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+let look=null;canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")look={x:e.clientX,y:e.clientY}});canvas.addEventListener("pointermove",e=>{if(look&&e.pointerType==="touch"){camera.alpha+=(e.clientX-look.x)*-.005;camera.beta=BABYLON.Scalar.Clamp(camera.beta+(e.clientY-look.y)*.005,.72,1.45);look={x:e.clientX,y:e.clientY}}});canvas.addEventListener("pointerup",()=>look=null);canvas.addEventListener("pointercancel",()=>look=null);
+hud();$("loading").textContent="A 3D világ készen áll.";if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
 </script>
 </body></html>
