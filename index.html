@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17251d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wild Frontier">
+<link rel="manifest" href="manifest.webmanifest">
+<title>WILD FRONTIER — SURVIVAL</title>
+<style>
+:root{color-scheme:dark;--panel:rgba(9,18,14,.78);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b16;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#renderCanvas{width:100%;height:100%;display:block;outline:none}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff}
+.top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 11px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:12px}.sub{font-size:10px;color:#c1d0c4;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(62px,1fr));gap:7px;min-width:min(62vw,270px)}
+.stat{font-size:10px;color:#d4dfd6}.track{height:6px;border-radius:8px;background:#ffffff25;margin-top:4px;overflow:hidden}.fill{height:100%;width:100%;background:#7bd38c;border-radius:8px}.fill.hunger{background:#e5b45e}.fill.thirst{background:#65bde5}
+#resourceLine{position:absolute;top:88px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px}
+#message{position:absolute;top:27%;left:50%;transform:translate(-50%,-50%);background:#101b16d9;border:1px solid var(--line);padding:10px 15px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s}
+#controls{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;height:145px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#joy{width:122px;height:122px;border-radius:50%;background:#ffffff16;border:2px solid #ffffff40;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:35px;top:35px;border-radius:50%;background:#dce8ddaa;border:2px solid #fff9}
+.actions{display:grid;grid-template-columns:repeat(2,58px);gap:9px;pointer-events:auto}
+.action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff55;background:#17251ddd;color:white;font-size:11px;font-weight:700;touch-action:none}
+.action:active{background:#557d59}
+#hint{position:absolute;bottom:158px;left:50%;transform:translateX(-50%);font-size:10px;color:#e3e9e4;text-shadow:0 2px 4px #000;white-space:nowrap}
+#startScreen{position:fixed;inset:0;background:linear-gradient(#0b1711b8,#0b1711ed),radial-gradient(ellipse at 50% 35%,#557a55,#101b16);display:flex;align-items:center;justify-content:center;padding:24px;color:white;z-index:5}
+.startbox{width:min(440px,100%);text-align:center;background:#0b1711dd;border:1px solid #ffffff25;border-radius:22px;padding:26px 20px;box-shadow:0 20px 60px #0008}
+h1{font-size:clamp(28px,8vw,42px);line-height:1;margin:0;letter-spacing:2px} .tag{color:#a9c5ad;font-size:11px;letter-spacing:3px;margin:9px 0 22px}
+.startbox p{color:#d2ddd3;font-size:13px;line-height:1.55}
+#startBtn{border:0;border-radius:12px;background:#7ba77c;color:#102014;padding:14px 24px;font-weight:900;font-size:14px;margin-top:12px;width:100%}
+#loading{font-size:11px;color:#9eb8a1;margin-top:12px}
+@media(min-width:700px){#controls{padding-left:34px;padding-right:34px}.stats{min-width:290px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="hud">
+ <div class="top">
+  <div class="panel"><div class="brand">WILD FRONTIER</div><div class="sub">SURVIVAL • DAY <span id="day">1</span></div></div>
+  <div class="panel stats">
+   <div class="stat">ÉLETERŐ<div class="track"><div class="fill" id="healthBar"></div></div></div>
+   <div class="stat">ÉHSÉG<div class="track"><div class="fill hunger" id="hungerBar"></div></div></div>
+   <div class="stat">SZOMJÚSÁG<div class="track"><div class="fill thirst" id="thirstBar"></div></div></div>
+  </div>
+ </div>
+ <div id="resourceLine" class="panel">🪵 <span id="wood">0</span> &nbsp; 🪨 <span id="stone">0</span> &nbsp; 🍓 <span id="food">0</span></div>
+ <div id="message"></div>
+ <div id="hint">Mozgás: bal oldali joystick • Nézz körül: húzd a képernyőt</div>
+ <div id="controls">
+  <div id="joy"><div id="knob"></div></div>
+  <div class="actions">
+   <button class="action" id="gatherBtn">GYŰJT</button>
+   <button class="action" id="eatBtn">ÉTEL</button>
+   <button class="action" id="craftBtn">TŰZ</button>
+   <button class="action" id="jumpBtn">UGRÁS</button>
+  </div>
+ </div>
+</div>
+<div id="startScreen"><div class="startbox"><h1>WILD FRONTIER</h1><div class="tag">SURVIVE THE WILDERNESS</div><p>Egyedül maradtál a vadonban. Gyűjts nyersanyagokat, figyeld az éhségedet és a szomjúságodat, és éld túl az éjszakát.</p><button id="startBtn">TÚLÉLÉS INDÍTÁSA</button><div id="loading">3D világ betöltése…</div></div></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+(() => {
+"use strict";
+const canvas=document.getElementById("renderCanvas");
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true});
+let scene,camera,player,move={x:0,y:0},lookTouch=null,started=false,dayTime=0,day=1,stats={health:100,hunger:100,thirst:100,wood:0,stone:0,food:0},objects=[],lastTick=performance.now(),messageTimer;
+const $=id=>document.getElementById(id);
+function say(t){$("message").textContent=t;$("message").style.opacity=1;clearTimeout(messageTimer);messageTimer=setTimeout(()=>$("message").style.opacity=0,1700)}
+function updateHud(){
+ $("healthBar").style.width=stats.health+"%";$("hungerBar").style.width=stats.hunger+"%";$("thirstBar").style.width=stats.thirst+"%";
+ $("wood").textContent=stats.wood;$("stone").textContent=stats.stone;$("food").textContent=stats.food;$("day").textContent=day;
+}
+function mat(name,color){let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);return m}
+function makeTree(x,z){
+ const trunk=BABYLON.MeshBuilder.CreateCylinder("trunk",{height:3.1,diameter:.48},scene);trunk.position.set(x,1.55,z);trunk.material=mat("bark"+x,"#62462e");
+ const crown=BABYLON.MeshBuilder.CreateSphere("leaves",{diameter:3.2,segments:5},scene);crown.position.set(x,3.8,z);crown.scaling.y=1.25;crown.material=mat("leaf"+z,Math.random()>.5?"#315c3a":"#426b3e");
+ trunk.metadata={kind:"wood"};crown.metadata={kind:"wood"};objects.push(trunk,crown);
+}
+function makeRock(x,z){
+ const r=BABYLON.MeshBuilder.CreatePolyhedron("rock",{type:1,size:1.05},scene);r.position.set(x,.55,z);r.scaling.set(1.3,.8,1);r.rotation.y=Math.random()*6;r.material=mat("stone"+x,"#777d7b");r.metadata={kind:"stone"};objects.push(r);
+}
+function makeBerry(x,z){
+ const b=BABYLON.MeshBuilder.CreateSphere("berrybush",{diameter:1.05,segments:5},scene);b.position.set(x,.5,z);b.scaling.y=.7;b.material=mat("berry"+z,"#376c3d");b.metadata={kind:"food"};objects.push(b);
+ for(let i=0;i<5;i++){let f=BABYLON.MeshBuilder.CreateSphere("berry",{diameter:.16},scene);f.position.set(x+(Math.random()-.5)*.7,.75,z+(Math.random()-.5)*.7);f.material=mat("redberry"+i,"#a83f48");}
+}
+function build(){
+ scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.55,.72,.82,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.009;scene.fogColor=new BABYLON.Color3(.55,.68,.59);
+ const light=new BABYLON.HemisphericLight("sky",new BABYLON.Vector3(0,1,0),scene);light.intensity=.85;
+ const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.5,-1,.3),scene);sun.position=new BABYLON.Vector3(30,50,-20);sun.intensity=.8;
+ const ground=BABYLON.MeshBuilder.CreateGround("ground",{width:180,height:180,subdivisions:50},scene);ground.material=mat("grass","#587a4a");
+ // subtle terrain patches
+ for(let i=0;i<100;i++){let p=BABYLON.MeshBuilder.CreateDisc("grassPatch",{radius:1+Math.random()*2,tessellation:7},scene);p.rotation.x=Math.PI/2;p.position.set((Math.random()-.5)*170,.012,(Math.random()-.5)*170);p.material=mat("patch"+i,Math.random()>.5?"#607f50":"#4f7045");}
+ for(let i=0;i<100;i++){let x=(Math.random()-.5)*155,z=(Math.random()-.5)*155;if(Math.abs(x)<8&&Math.abs(z)<8)continue;makeTree(x,z)}
+ for(let i=0;i<55;i++){let x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<7&&Math.abs(z)<7)continue;makeRock(x,z)}
+ for(let i=0;i<22;i++){let x=(Math.random()-.5)*140,z=(Math.random()-.5)*140;makeBerry(x,z)}
+ // simple player character
+ player=new BABYLON.TransformNode("player",scene);
+ const body=BABYLON.MeshBuilder.CreateCapsule("survivor",{height:1.8,radius:.38},scene);body.parent=player;body.position.y=.9;body.material=mat("playerClothes","#354e68");
+ const head=BABYLON.MeshBuilder.CreateSphere("head",{diameter:.55,segments:8},scene);head.parent=player;head.position.y=1.95;head.material=mat("skin","#c69a72");
+ const pack=BABYLON.MeshBuilder.CreateBox("backpack",{width:.55,height:.7,depth:.25},scene);pack.parent=player;pack.position.set(0,1.05,-.35);pack.material=mat("pack","#59452e");
+ player.position.set(0,0,0);
+ camera=new BABYLON.ArcRotateCamera("camera",-Math.PI/2,1.15,8,player.position,scene);camera.lowerRadiusLimit=5;camera.upperRadiusLimit=11;camera.lowerBetaLimit=.65;camera.upperBetaLimit=1.42;camera.attachControl(canvas,true);camera.inputs.removeByType("ArcRotateCameraKeyboardMoveInput");camera.panningSensibility=0;camera.wheelPrecision=50;
+ // campfire at spawn
+ const stones=BABYLON.MeshBuilder.CreateTorus("campRing",{diameter:2.1,thickness:.25,tessellation:8},scene);stones.position.y=.16;stones.material=mat("campstone","#68645b");
+ const flame=BABYLON.MeshBuilder.CreateSphere("campfire",{diameter:.7,segments:6},scene);flame.position.y=.55;flame.scaling.y=1.5;flame.material=mat("fire","#e87932");
+ return scene;
+}
+function nearestResource(){
+ let best=null,dist=4.2;
+ for(const o of objects){if(!o||o.isDisposed())continue;let d=BABYLON.Vector3.Distance(player.position,o.position);if(d<dist){dist=d;best=o}}
+ return best;
+}
+function gather(){
+ const o=nearestResource();if(!o){say("Nincs gyűjthető nyersanyag a közelben.");return}
+ const kind=o.metadata?.kind;if(kind==="wood"){stats.wood+=2;say("+2 fa");}else if(kind==="stone"){stats.stone+=1;say("+1 kő");}else if(kind==="food"){stats.food+=2;say("+2 bogyó");}
+ // remove linked tree parts near same position
+ const pos=o.position.clone();for(const q of objects){if(q&& !q.isDisposed()&&q.metadata?.kind===kind&&BABYLON.Vector3.Distance(q.position,pos)<2.5)q.dispose()}
+ updateHud();
+}
+function eat(){if(stats.food>0){stats.food--;stats.hunger=Math.min(100,stats.hunger+24);stats.thirst=Math.min(100,stats.thirst+4);say("Ettél néhány bogyót.");}else say("Nincs ennivalód!");updateHud()}
+function craft(){if(stats.wood>=4&&stats.stone>=3){stats.wood-=4;stats.stone-=3;say("Tábortüzet készítettél! (prototípus)");stats.health=Math.min(100,stats.health+8)}else say("Tábortűzhöz 4 fa és 3 kő kell.");updateHud()}
+function tick(){
+ if(!started)return;let now=performance.now(),dt=Math.min((now-lastTick)/1000,.1);lastTick=now;
+ dayTime+=dt;stats.hunger=Math.max(0,stats.hunger-dt*.22);stats.thirst=Math.max(0,stats.thirst-dt*.34);
+ if(stats.hunger===0||stats.thirst===0)stats.health=Math.max(0,stats.health-dt*1.5);
+ if(dayTime>150){dayTime=0;day++;say("Új nap kezdődik: "+day)}
+ const night=(Math.sin(dayTime/150*Math.PI*2-Math.PI/2)+1)/2;
+ scene.clearColor=new BABYLON.Color4(.23+.35*(1-night),.3+.4*(1-night),.42+.4*(1-night),1);
+ scene.fogColor=new BABYLON.Color3(.22+.32*(1-night),.28+.37*(1-night),.3+.3*(1-night));
+ const speed=4.3;let forward=move.y,side=move.x;
+ if(Math.abs(forward)+Math.abs(side)>.05){
+  const f=camera.getForwardRay().direction;f.y=0;f.normalize();const right=new BABYLON.Vector3(f.z,0,-f.x);
+  let v=f.scale(forward).add(right.scale(side));v.normalize();player.position.addInPlace(v.scale(speed*dt));player.rotation.y=Math.atan2(v.x,v.z);
+ }
+ player.position.x=Math.max(-85,Math.min(85,player.position.x));player.position.z=Math.max(-85,Math.min(85,player.position.z));
+ camera.target= BABYLON.Vector3.Lerp(camera.target,player.position.add(new BABYLON.Vector3(0,1,0)),.12);
+ updateHud();if(stats.health<=0){say("Vége a túlélésnek. Frissítsd az oldalt az újrakezdéshez.");started=false}
+}
+build();
+engine.runRenderLoop(()=>{if(scene)scene.render();tick()});
+window.addEventListener("resize",()=>engine.resize());
+$("startBtn").onclick=()=>{$("startScreen").style.display="none";started=true;lastTick=performance.now();say("Gyűjts fát, követ és élelmet!");};
+$("gatherBtn").onclick=gather;$("eatBtn").onclick=eat;$("craftBtn").onclick=craft;$("jumpBtn").onclick=()=>{say("Ugrás: hamarosan bekerül a teljes mozgásrendszerbe.")};
+const joy=$("joy"),knob=$("knob");let joyId=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=38,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=-dy/max}
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;move={x:0,y:0};knob.style.transform="translate(0,0)"}}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+let lastLook=null;
+canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")lastLook={x:e.clientX,y:e.clientY}});
+canvas.addEventListener("pointermove",e=>{if(lastLook&&e.pointerType==="touch"){camera.alpha+=(e.clientX-lastLook.x)*-.006;camera.beta=Math.max(.65,Math.min(1.42,camera.beta+(e.clientY-lastLook.y)*.006));lastLook={x:e.clientX,y:e.clientY}}});
+canvas.addEventListener("pointerup",()=>lastLook=null);canvas.addEventListener("pointercancel",()=>lastLook=null);
+updateHud();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body></html>

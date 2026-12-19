@@ -1,0 +1,10 @@
+{
+  "name": "WILD FRONTIER — SURVIVAL",
+  "short_name": "Wild Frontier",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101b16",
+  "theme_color": "#17251d",
+  "orientation": "landscape",
+  "description": "3D mobil túlélőjáték"
+}
