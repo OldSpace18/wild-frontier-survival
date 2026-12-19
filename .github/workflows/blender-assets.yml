@@ -12,14 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Export game-ready GLB assets
         run: |
           mkdir -p public/assets
-          blender --background --python tools/build_assets.py
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/build_assets.py
+          test -s public/assets/wild_frontier_assets.glb
       - name: Commit exported GLB
         run: |
           git config user.name "github-actions[bot]"
