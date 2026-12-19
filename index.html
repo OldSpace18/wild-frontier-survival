@@ -83,30 +83,61 @@ function bush(x,z){
  const model=cloneAsset("BerryBush",x,z,1);
  if(model){const target=BABYLON.MeshBuilder.CreateSphere("gather bush",{diameter:1.4},scene);target.parent=model;target.position.y=.5;target.isVisible=false;target.metadata={kind:"food",root:model};objects.push(target);colliders.push({mesh:model,radius:1.12});return}
 let root=new BABYLON.TransformNode("berry bush",scene);root.position.set(x,0,z);let green=material("bush leaves","#294d32");for(let i=0;i<7;i++){let a=i*Math.PI*2/7; sphere("leaf",.75,root,V(Math.cos(a)*.35,.42+(i%2)*.12,Math.sin(a)*.35),green,V(1,.75,1))}let red=material("wild berry","#a3423a");for(let i=0;i<5;i++){let a=i*2.4;sphere("berry",.16,root,V(Math.cos(a)*.45,.65,Math.sin(a)*.45),red)}let target=BABYLON.MeshBuilder.CreateSphere("gather bush",{diameter:1.4},scene);target.parent=root;target.position.y=.5;target.isVisible=false;target.metadata={kind:"food",root};objects.push(target);colliders.push({mesh:root,radius:1.12})}
-function terrain(){const n=110,size=180,positions=[],indices=[],normals=[],uv=[];for(let z=0;z<=n;z++)for(let x=0;x<=n;x++){let wx=(x/n-.5)*size,wz=(z/n-.5)*size;let y=(Math.sin(wx*.075)*Math.cos(wz*.06)*1.25+Math.sin(wx*.19+wz*.08)*.28);let river=Math.abs(wz-(Math.sin(wx*.045)*5+3));if(river<3.4)y-=.45;positions.push(wx,y,wz);uv.push(x/n*12,z/n*12)}for(let z=0;z<n;z++)for(let x=0;x<n;x++){let a=z*(n+1)+x,b=a+1,c=a+n+1,d=c+1;indices.push(a,c,b,b,c,d)}BABYLON.VertexData.ComputeNormals(positions,indices,normals);let vd=new BABYLON.VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uv;let g=new BABYLON.Mesh("rolling forest floor",scene);vd.applyToMesh(g);let grass=material("deep moss ground","#435c3e");grass.diffuseTexture=null;grass.specularColor=new BABYLON.Color3(.025,.035,.02);grass.roughness=1;g.material=grass;g.receiveShadows=true;return g}
-async function buildWorld(){scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.62,.65,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0027;scene.fogColor=new BABYLON.Color3(.48,.58,.55);
+function makeForestGroundTexture(){
+ const tex=new BABYLON.DynamicTexture("forest floor albedo",{width:512,height:512},scene,false);
+ const ctx=tex.getContext(),img=ctx.createImageData(512,512);
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  const i=(y*512+x)*4;
+  const broad=Math.sin(x*.025+Math.sin(y*.017)*2)*5+Math.cos(y*.031+x*.012)*4;
+  const grain=(Math.random()-.5)*27;
+  const fleck=Math.random();
+  let r=68+broad+grain,g=79+broad+grain,b=48+broad*.5+grain*.55;
+  if(fleck>.982){r-=18;g-=15;b-=10}
+  if(fleck<.025){r+=17;g+=13;b+=7}
+  img.data[i]=Math.max(0,Math.min(255,r));img.data[i+1]=Math.max(0,Math.min(255,g));img.data[i+2]=Math.max(0,Math.min(255,b));img.data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);tex.update(false);tex.wrapU=tex.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;tex.uScale=tex.vScale=7;return tex;
+}
+function terrain(){
+ const n=150,size=190,positions=[],indices=[],normals=[],uv=[];
+ const height=(x,z)=>Math.sin(x*.052)*Math.cos(z*.047)*2.1+Math.sin(x*.17+z*.09)*.42+Math.cos(z*.23-x*.12)*.19+Math.sin(x*.013+z*.019)*1.5;
+ for(let z=0;z<=n;z++)for(let x=0;x<=n;x++){
+  let wx=(x/n-.5)*size,wz=(z/n-.5)*size;
+  let riverZ=Math.sin(wx*.038)*6+Math.sin(wx*.11)*1.2+2;
+  let bank=Math.abs(wz-riverZ);
+  let y=height(wx,wz);
+  if(bank<5.2)y-=Math.pow(1-bank/5.2,1.5)*1.35;
+  positions.push(wx,y,wz);uv.push(x/n*18,z/n*18);
+ }
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){let a=z*(n+1)+x,b=a+1,c=a+n+1,d=c+1;indices.push(a,c,b,b,c,d)}
+ BABYLON.VertexData.ComputeNormals(positions,indices,normals);
+ const vd=new BABYLON.VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uv;
+ const g=new BABYLON.Mesh("rolling forest floor",scene);vd.applyToMesh(g);
+ const ground=material("forest soil PBR","#526044");ground.diffuseTexture=makeForestGroundTexture();ground.specularColor=new BABYLON.Color3(.035,.045,.025);ground.specularPower=8;ground.ambientColor=new BABYLON.Color3(.24,.25,.19);g.material=ground;g.receiveShadows=true;return g;
+}
+async function buildWorld(){scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.48,.62,.65,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0036;scene.fogColor=new BABYLON.Color3(.38,.47,.42);scene.skipPointerMovePicking=true;
 try{
- const pack=await BABYLON.SceneLoader.ImportMeshAsync("", "https://raw.githubusercontent.com/OldSpace18/wild-frontier-survival/main/public/assets/", "wild_frontier_assets.glb", scene);
+ const pack=await BABYLON.SceneLoader.ImportMeshAsync("", "/assets/", "wild_frontier_assets.glb", scene);
  for(const name of ["PineTree","Boulder","BerryBush","Survivor"]){
   const node=[...pack.transformNodes,...pack.meshes].find(n=>n.name===name);
   if(node){assetTemplates[name]=node;node.position.y=-500;}
  }
 }catch(error){console.warn("Blender asset pack unavailable; procedural fallback enabled",error)}
 scene.imageProcessingConfiguration.toneMappingEnabled=true;scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;scene.imageProcessingConfiguration.exposure=1.15;scene.imageProcessingConfiguration.contrast=1.18;
-const hemi=new BABYLON.HemisphericLight("soft sky",V(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new BABYLON.Color3(.19,.22,.17);
-const sun=new BABYLON.DirectionalLight("late afternoon sun",V(-.45,-1,.3),scene);sun.position=V(-35,65,-25);sun.intensity=2.0;sun.diffuse=new BABYLON.Color3(1,.83,.65);
-shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.usePercentageCloserFiltering=true;shadows.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.transparencyShadow=true;shadows.setDarkness(.35);shadows.bias=.0005;
+const hemi=new BABYLON.HemisphericLight("soft sky",V(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new BABYLON.Color3(.13,.17,.12);
+const sun=new BABYLON.DirectionalLight("late afternoon sun",V(-.45,-1,.3),scene);sun.position=V(-35,65,-25);sun.intensity=1.65;sun.diffuse=new BABYLON.Color3(1,.86,.69);
+shadows=new BABYLON.ShadowGenerator(engine.getCaps().maxTextureSize>=2048?2048:1024,sun);shadows.usePercentageCloserFiltering=true;shadows.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.transparencyShadow=true;shadows.setDarkness(.35);shadows.bias=.0005;
 terrain();
 const waterMat=material("river water","#347c83");waterMat.alpha=.82;waterMat.emissiveColor=new BABYLON.Color3(.025,.12,.14);
-let river=BABYLON.MeshBuilder.CreateGround("winding river",{width:180,height:6,subdivisions:80},scene);river.rotation.y=0;river.position.set(0,-.08,3);river.material=waterMat;river.scaling.x=1; // winding banks are suggested by shoreline stones
+let river=BABYLON.MeshBuilder.CreateGround("winding river",{width:190,height:7,subdivisions:100},scene);river.rotation.y=0;river.position.set(0,-.42,3);river.material=waterMat;river.scaling.x=1;waterMat.specularColor=new BABYLON.Color3(.75,.85,.9);waterMat.specularPower=96;waterMat.alpha=.88;waterMat.backFaceCulling=false;scene.onBeforeRenderObservable.add(()=>{waterMat.emissiveColor.set(.015,.075+Math.sin(performance.now()*.0007)*.012,.09)}); // river surface
 for(let i=0;i<22;i++){let x=-80+i*7.5,z=Math.sin(x*.045)*5+3;makeRock(x,z+4, .55+Math.random()*.35);makeRock(x,z-4,.5+Math.random()*.3)}
 // distant mountain silhouettes
 for(let i=0;i<13;i++){let x=-100+i*16,z=-75-(i%3)*8,h=18+Math.random()*19;let m=BABYLON.MeshBuilder.CreateCylinder("distant mountain",{height:h,diameterTop:0,diameterBottom:30+Math.random()*18,tessellation:5},scene);m.position.set(x,h*.42,z);m.rotation.z=(Math.random()-.5)*.12;m.material=material("mountain","#53645a");let cap=BABYLON.MeshBuilder.CreateCylinder("snow ridge",{height:h*.22,diameterTop:0,diameterBottom:12,tessellation:5},scene);cap.position.set(x,h*.82,z);cap.material=material("stone peak","#b9c3bd")}
-for(let i=0;i<145;i++){let x=(Math.random()-.5)*160,z=(Math.random()-.5)*155;if(Math.abs(x)<9&&Math.abs(z)<10)continue;let tree=makeTree(x,z,.72+Math.random()*.75);tree.getChildMeshes().forEach(m=>shadows.addShadowCaster(m))}
-for(let i=0;i<55;i++){let x=(Math.random()-.5)*145,z=(Math.random()-.5)*140;if(Math.abs(x)<8&&Math.abs(z)<8)continue;let rock=makeRock(x,z,.55+Math.random()*.8)}
-for(let i=0;i<34;i++){let x=(Math.random()-.5)*135,z=(Math.random()-.5)*135;bush(x,z)}
+for(let i=0;i<185;i++){let x=(Math.random()-.5)*160,z=(Math.random()-.5)*155;if(Math.abs(x)<9&&Math.abs(z)<10)continue;let tree=makeTree(x,z,.72+Math.random()*.75);tree.getChildMeshes().forEach(m=>shadows.addShadowCaster(m))}
+for(let i=0;i<72;i++){let x=(Math.random()-.5)*145,z=(Math.random()-.5)*140;if(Math.abs(x)<8&&Math.abs(z)<8)continue;let rock=makeRock(x,z,.55+Math.random()*.8)}
+for(let i=0;i<48;i++){let x=(Math.random()-.5)*135,z=(Math.random()-.5)*135;bush(x,z)}
 // ground-level ferns and fallen logs
-for(let i=0;i<35;i++){let x=(Math.random()-.5)*130,z=(Math.random()-.5)*130,root=new BABYLON.TransformNode("fern",scene);root.position.set(x,.08,z);let fm=material("fern","#3e7048");for(let j=0;j<6;j++){let leaf=BABYLON.MeshBuilder.CreateCylinder("fern frond",{height:1.1,diameterTop:.015,diameterBottom:.12,tessellation:5},scene);leaf.parent=root;leaf.position.set(Math.cos(j)*.34,.25,Math.sin(j)*.34);leaf.rotation.z=-.8;leaf.rotation.y=j;leaf.material=fm}}
+for(let i=0;i<85;i++){let x=(Math.random()-.5)*130,z=(Math.random()-.5)*130,root=new BABYLON.TransformNode("fern",scene);root.position.set(x,.08,z);let fm=material("fern","#365b38");for(let j=0;j<6;j++){let leaf=BABYLON.MeshBuilder.CreateCylinder("fern frond",{height:1.1,diameterTop:.015,diameterBottom:.12,tessellation:5},scene);leaf.parent=root;leaf.position.set(Math.cos(j)*.34,.25,Math.sin(j)*.34);leaf.rotation.z=-.8;leaf.rotation.y=j;leaf.material=fm}}
 player=assetTemplates.Survivor?assetTemplates.Survivor.instantiateHierarchy(null,{doNotInstantiate:false}):new BABYLON.TransformNode("survivor",scene);
 player.name="survivor";player.position.set(0,groundHeight(0,-8),-8);
 if(!assetTemplates.Survivor){
